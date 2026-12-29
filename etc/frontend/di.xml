@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <type name="Magento\Framework\App\PageCache\Kernel">
+        <arguments>
+            <argument name="serializer" xsi:type="object">KramKit\AutomaticRelatedProducts\Model\PageCache\VariantPage</argument>
+        </arguments>
+        <plugin name="kramkit_related_restore_variant_script_hashes" type="KramKit\AutomaticRelatedProducts\Model\PageCache\VariantPage"/>
+    </type>
+    <type name="KramKit\AutomaticRelatedProducts\Model\PageCache\VariantPage">
+        <arguments>
+            <argument name="collector" xsi:type="object">Magento\Csp\Model\Collector\DynamicCollector\Proxy</argument>
+            <argument name="settings" xsi:type="object">KramKit\AutomaticRelatedProducts\Model\Config\Settings\Proxy</argument>
+        </arguments>
+    </type>
+</config>

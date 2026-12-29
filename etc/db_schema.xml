@@ -1,0 +1,106 @@
+<?xml version="1.0"?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="kramkit_related_fit_pair" resource="default" engine="innodb" comment="Possible Category and Global Option Pairs">
+        <column xsi:type="smallint" name="attribute_id" unsigned="true" nullable="false"/>
+        <column xsi:type="int" name="category_id" unsigned="true" nullable="false"/>
+        <column xsi:type="int" name="option_id" unsigned="true" nullable="false"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="attribute_id"/><column name="category_id"/><column name="option_id"/>
+        </constraint>
+    </table>
+    <table name="kramkit_related_revision" resource="default" engine="innodb" comment="Immutable Recommendation Policies">
+        <column xsi:type="int" name="id" unsigned="true" nullable="false" identity="true"/>
+        <column xsi:type="smallint" name="store_id" unsigned="true" nullable="false"/>
+        <column xsi:type="varchar" name="label" length="100" nullable="false"/>
+        <column xsi:type="mediumtext" name="policy" nullable="false"/>
+        <column xsi:type="varchar" name="actor" length="64" nullable="false"/>
+        <column xsi:type="datetime" name="created_at" nullable="false"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="id"/></constraint>
+        <constraint xsi:type="foreign" referenceId="KK_ARP_REV_STORE" table="kramkit_related_revision" column="store_id" referenceTable="store" referenceColumn="store_id" onDelete="CASCADE"/>
+        <index referenceId="KK_ARP_REV_STORE_ID"><column name="store_id"/><column name="id"/></index>
+    </table>
+    <table name="kramkit_related_policy" resource="default" engine="innodb" comment="Store Recommendation Publication">
+        <column xsi:type="smallint" name="store_id" unsigned="true" nullable="false"/>
+        <column xsi:type="int" name="generation" unsigned="true" nullable="false" default="0"/>
+        <column xsi:type="int" name="active_id" unsigned="true" nullable="false" default="0"/>
+        <column xsi:type="int" name="previous_id" unsigned="true" nullable="true"/>
+        <column xsi:type="int" name="scheduled_id" unsigned="true" nullable="true"/>
+        <column xsi:type="datetime" name="starts_at" nullable="true"/>
+        <column xsi:type="datetime" name="ends_at" nullable="true"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="store_id"/></constraint>
+        <constraint xsi:type="foreign" referenceId="KK_ARP_POLICY_STORE" table="kramkit_related_policy" column="store_id" referenceTable="store" referenceColumn="store_id" onDelete="CASCADE"/>
+    </table>
+    <table name="kramkit_related_history" resource="default" engine="innodb" comment="Store Policy Change History">
+        <column xsi:type="smallint" name="store_id" unsigned="true" nullable="false"/>
+        <column xsi:type="int" name="generation" unsigned="true" nullable="false"/>
+        <column xsi:type="varchar" name="action" length="30" nullable="false"/>
+        <column xsi:type="int" name="revision_id" unsigned="true" nullable="false"/>
+        <column xsi:type="int" name="active_id" unsigned="true" nullable="false"/>
+        <column xsi:type="varchar" name="actor" length="64" nullable="false"/>
+        <column xsi:type="datetime" name="created_at" nullable="false"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="store_id"/><column name="generation"/></constraint>
+        <constraint xsi:type="foreign" referenceId="KK_ARP_HISTORY_STORE" table="kramkit_related_history" column="store_id" referenceTable="store" referenceColumn="store_id" onDelete="CASCADE"/>
+    </table>
+    <table name="kramkit_related_signal_state" resource="default" engine="innodb" comment="Completed Purchase Analysis Metadata">
+        <column xsi:type="smallint" name="store_id" unsigned="true" nullable="false"/>
+        <column xsi:type="datetime" name="built_at" nullable="false"/>
+        <column xsi:type="int" name="min_orders" unsigned="true" nullable="false"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="store_id"/></constraint>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_RELATED_SIGNAL_STATE_STORE_ID_STORE_STORE_ID" table="kramkit_related_signal_state" column="store_id" referenceTable="store" referenceColumn="store_id" onDelete="CASCADE"/>
+    </table>
+    <table name="kramkit_related_signal" resource="default" engine="innodb" comment="Aggregate Product Pair Evidence">
+        <column xsi:type="smallint" name="store_id" unsigned="true" nullable="false"/>
+        <column xsi:type="int" name="source_id" unsigned="true" nullable="false"/>
+        <column xsi:type="int" name="candidate_id" unsigned="true" nullable="false"/>
+        <column xsi:type="int" name="orders" unsigned="true" nullable="false"/>
+        <column xsi:type="decimal" name="confidence" precision="11" scale="10" unsigned="true" nullable="false"/>
+        <column xsi:type="decimal" name="lift" precision="16" scale="10" unsigned="true" nullable="false"/>
+        <column xsi:type="decimal" name="score" precision="14" scale="10" unsigned="true" nullable="false"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="store_id"/><column name="source_id"/><column name="candidate_id"/></constraint>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_RELATED_SIGNAL_STORE_ID_SIGNAL_STATE_STORE_ID" table="kramkit_related_signal" column="store_id" referenceTable="kramkit_related_signal_state" referenceColumn="store_id" onDelete="CASCADE"/>
+    </table>
+    <table name="kramkit_related_trial" resource="default" engine="innodb" comment="Private Store Recommendation Trials">
+        <column xsi:type="int" name="trial_id" unsigned="true" nullable="false" identity="true"/>
+        <column xsi:type="smallint" name="store_id" unsigned="true" nullable="false"/>
+        <column xsi:type="int" name="control_revision" unsigned="true" nullable="false"/>
+        <column xsi:type="int" name="treatment_revision" unsigned="true" nullable="false"/>
+        <column xsi:type="varchar" name="currency" length="3" nullable="false"/>
+        <column xsi:type="smallint" name="treatment_bps" unsigned="true" nullable="false"/>
+        <column xsi:type="smallint" name="attribution_days" unsigned="true" nullable="false"/>
+        <column xsi:type="varchar" name="credential_hash" length="64" nullable="false"/>
+        <column xsi:type="varchar" name="assignment_salt" length="64" nullable="false"/>
+        <column xsi:type="datetime" name="starts_at" nullable="false"/>
+        <column xsi:type="datetime" name="ends_at" nullable="false"/>
+        <column xsi:type="datetime" name="stopped_at" nullable="true"/>
+        <column xsi:type="datetime" name="finalized_at" nullable="true"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="trial_id"/></constraint>
+        <constraint xsi:type="foreign" referenceId="KK_ARP_TRIAL_STORE" table="kramkit_related_trial" column="store_id" referenceTable="store" referenceColumn="store_id" onDelete="CASCADE"/>
+    </table>
+    <table name="kramkit_related_trial_visitor" resource="default" engine="innodb" comment="Pseudonymous Store Trial Assignments">
+        <column xsi:type="int" name="trial_id" unsigned="true" nullable="false"/>
+        <column xsi:type="varchar" name="visitor_token" length="64" nullable="false"/>
+        <column xsi:type="varchar" name="arm" length="9" nullable="false"/>
+        <column xsi:type="datetime" name="assigned_at" nullable="false"/>
+        <column xsi:type="datetime" name="exposed_at" nullable="true"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="trial_id"/><column name="visitor_token"/></constraint>
+        <constraint xsi:type="foreign" referenceId="KK_ARP_TRIAL_VISITOR_TRIAL" table="kramkit_related_trial_visitor" column="trial_id" referenceTable="kramkit_related_trial" referenceColumn="trial_id" onDelete="CASCADE"/>
+    </table>
+    <table name="kramkit_related_trial_order" resource="default" engine="innodb" comment="Private Settled Store Trial Contribution">
+        <column xsi:type="int" name="trial_id" unsigned="true" nullable="false"/>
+        <column xsi:type="int" name="order_id" unsigned="true" nullable="false"/>
+        <column xsi:type="varchar" name="visitor_token" length="64" nullable="false"/>
+        <column xsi:type="int" name="event_version" unsigned="true" nullable="false"/>
+        <column xsi:type="varchar" name="payload_hash" length="64" nullable="false"/>
+        <column xsi:type="decimal" name="net_contribution" precision="16" scale="4" unsigned="false" nullable="false"/>
+        <column xsi:type="decimal" name="revenue_ex_tax" precision="16" scale="4" unsigned="false" nullable="true" comment="Settled Revenue Before Refunds"/>
+        <column xsi:type="decimal" name="refunds_ex_tax" precision="16" scale="4" unsigned="false" nullable="true" comment="Settled Refunds Excluding Tax"/>
+        <column xsi:type="decimal" name="item_cost" precision="16" scale="4" unsigned="false" nullable="true" comment="Net Landed Item Cost"/>
+        <column xsi:type="decimal" name="fulfillment_cost" precision="16" scale="4" unsigned="false" nullable="true" comment="Fulfillment Cost"/>
+        <column xsi:type="decimal" name="payment_cost" precision="16" scale="4" unsigned="false" nullable="true" comment="Payment Cost"/>
+        <column xsi:type="decimal" name="returns_cost" precision="16" scale="4" unsigned="false" nullable="true" comment="Return Handling Cost"/>
+        <column xsi:type="boolean" name="return_occurred" nullable="true" comment="Merchant Reported Physical Return"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="trial_id"/><column name="order_id"/></constraint>
+        <constraint xsi:type="foreign" referenceId="KK_ARP_TRIAL_ORDER_TRIAL" table="kramkit_related_trial_order" column="trial_id" referenceTable="kramkit_related_trial" referenceColumn="trial_id" onDelete="CASCADE"/>
+        <index referenceId="KK_ARP_TRIAL_ORDER_VISITOR"><column name="trial_id"/><column name="visitor_token"/></index>
+    </table>
+</schema>

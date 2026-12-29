@@ -1,0 +1,118 @@
+.kk-related {
+    --kk-border: #d5d9dc;
+    --kk-ink: #173d40;
+    max-width: 156rem;
+}
+.kk-related .kk-bar,
+.kk-related .kk-fields {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.4rem;
+    margin: 1.6rem 0;
+}
+.kk-related .kk-bar a {
+    margin-left: auto;
+}
+.kk-related .kk-summary,
+.kk-related .kk-grid {
+    display: grid;
+    gap: 2rem;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.kk-related .kk-summary {
+    background: #eff5f4;
+    border-left: 4px solid #147669;
+    padding: 2rem;
+}
+.kk-related .kk-summary strong {
+    color: var(--kk-ink);
+    display: block;
+    font-size: 1.8rem;
+    margin-top: .6rem;
+}
+.kk-related .kk-coverage {
+    background: #eff5f4;
+    display: grid;
+    gap: 1.2rem;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    margin-bottom: 1.4rem;
+    padding: 1.6rem;
+}
+.kk-related .kk-coverage strong {
+    color: var(--kk-ink);
+    display: block;
+    margin-bottom: .4rem;
+}
+.kk-related .kk-grid {
+    align-items: start;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+}
+.kk-related .kk-panel {
+    border: 1px solid var(--kk-border);
+    margin-bottom: 2rem;
+    overflow-wrap: anywhere;
+    padding: 2.4rem;
+}
+.kk-related .kk-panel h2 {
+    color: var(--kk-ink);
+    font-size: 2rem;
+    margin-bottom: 1rem;
+}
+.kk-related .kk-panel h3 {
+    margin: 2rem 0 1rem;
+}
+.kk-related .kk-fields {
+    align-items: start;
+}
+.kk-related .kk-fields label {
+    flex: 1 1 14rem;
+    font-weight: 600;
+}
+.kk-related .kk-fields label > * {
+    display: block;
+    font-weight: 400;
+    margin-top: .6rem;
+    width: 100%;
+}
+.kk-related table {
+    table-layout: fixed;
+    width: 100%;
+}
+.kk-related table input {
+    width: 100%;
+}
+.kk-related form table th:first-child {
+    width: 3.5rem;
+}
+.kk-related .kk-panel table td,
+.kk-related .kk-panel table th {
+    padding: .6rem;
+    text-align: left;
+    vertical-align: top;
+}
+.kk-related .kk-bar select {
+    max-width: 100%;
+}
+.kk-related small {
+    color: #53645e;
+}
+.kk-related details {
+    margin-top: 1.6rem;
+}
+.kk-related summary {
+    color: #006b72;
+    cursor: pointer;
+    font-weight: 600;
+}
+.kk-related details[open] summary {
+    margin-bottom: 1.4rem;
+}
+@media (max-width: 1280px) {
+    .kk-related .kk-grid {
+        grid-template-columns: 1fr;
+    }
+    .kk-related .kk-summary {
+        grid-template-columns: 1fr 1fr;
+    }
+}

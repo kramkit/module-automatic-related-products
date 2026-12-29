@@ -1,0 +1,127 @@
+<?php
+declare(strict_types=1);
+
+/** @var \Magento\Backend\Block\Template $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$categories = $block->getData('categories');
+$categoryLabel = static fn (int $id) => isset($categories[$id])
+    ? __('%1 (#%2)', $categories[$id], $id)
+    : __('Category #%1', $id);
+$labels = [
+    'choose_sample' => __('Choose a sample category to check products for Any Source.'),
+    'invalid_source' => __('The source category is unavailable. Check its ID, activation and storefront root.'),
+    'invalid_target' => __('The target category is unavailable. Check its ID, activation and storefront root.'),
+    'unsupported_attribute' => __(
+        'The required attribute is unavailable or has an unsupported type. Choose a shared dropdown.'
+    ),
+    'no_source' => __(
+        'No enabled, catalog-visible source products in this sample. Check direct assignments and website status.'
+    ),
+    'no_target' => __(
+        'No enabled, catalog-visible target products in this sample. Check direct assignments and website status.'
+    ),
+    'source_missing' => __('Source products missing the required option. Set their fit dropdown in Catalog.'),
+    'target_missing' => __('Target products missing the required option. Set their fit dropdown in Catalog.'),
+    'no_other_candidate' => __('Source products with no different target product in this sample.'),
+    'no_other_match' => __(
+        'Source products with no different target product sharing the required option in this sample.'
+    ),
+    'no_salable_match' => __(
+        'Source products with matching targets that were unavailable for this website stock in this sample.'
+    )
+];
+?>
+<section class="kk-panel">
+    <h3><?= $escaper->escapeHtml($block->getData('title')) ?></h3>
+    <p>
+        <?= $escaper->escapeHtml(__('Each category check reads up to 100 direct assignments by product ID.')) ?>
+        <?= $escaper->escapeHtml(__(
+            'Compare the saved draft to check selection order, overlapping fit rules, price bands and exclusions.'
+        )) ?>
+    </p>
+    <?php foreach ($block->getData('reports') as $report): ?>
+        <?php
+        $mapping = $report['mapping'];
+        $source = $mapping['source'] === '*' ? __('Any Source') : $categoryLabel((int) $mapping['source']);
+        $target = $mapping['target'] === 'same' ? __('Shared categories') : $categoryLabel((int) $mapping['target']);
+        ?>
+        <details open>
+            <summary>
+                <?= $escaper->escapeHtml(__(
+                    'Rule %1 · %2 → %3 · %4',
+                    $report['rule'],
+                    $source,
+                    $target,
+                    $mapping['attribute'] === '' ? __('No required dropdown') : $mapping['attribute']
+                )) ?>
+            </summary>
+            <?php if ($report['source_category'] && $mapping['source'] === '*'): ?>
+                <p>
+                    <?= $escaper->escapeHtml(__(
+                        'Sample source category %1.',
+                        $categoryLabel($report['source_category'])
+                    )) ?>
+                </p>
+            <?php endif; ?>
+            <?php if ($mapping['target'] === 'same' && $report['target_category']): ?>
+                <p>
+                    <?= $escaper->escapeHtml(__(
+                        'Shared-category check uses %1.',
+                        $categoryLabel($report['target_category'])
+                    )) ?>
+                </p>
+            <?php endif; ?>
+            <?php if (isset($mapping['min_price_percent']) || isset($mapping['max_price_percent'])): ?>
+                <p><?= $escaper->escapeHtml(__(
+                    'Price bands retained. Minimum %1, maximum %2 of source price.',
+                    isset($mapping['min_price_percent']) ? $mapping['min_price_percent'] . '%' : __('none'),
+                    isset($mapping['max_price_percent']) ? $mapping['max_price_percent'] . '%' : __('none')
+                )) ?></p>
+            <?php endif; ?>
+            <p><?= $escaper->escapeHtml(__(
+                'Source sample has %1 eligible products from %2 assignments. Target sample has %3 from %4.',
+                $report['source_sample']['products'],
+                $report['source_sample']['assignments'],
+                $report['target_sample']['products'],
+                $report['target_sample']['assignments']
+            )) ?></p>
+            <?php if ($report['source_sample']['truncated'] || $report['target_sample']['truncated']): ?>
+                <p>
+                    <?= $escaper->escapeHtml(
+                        __('More assignments exist beyond this sample. Check category-wide results before publishing.')
+                    ) ?>
+                </p>
+            <?php endif; ?>
+            <?php if ($report['issues']): ?>
+                <ul>
+                    <?php foreach ($report['issues'] as $code => $issue): ?>
+                        <li>
+                            <?= $escaper->escapeHtml(isset($issue['count'])
+                                ? __('%1 affected. %2', $issue['count'], $labels[$code])
+                                : $labels[$code]) ?>
+                            <?php foreach ($issue['examples'] as $example): ?>
+                                <span class="admin__field-note">
+                                    <?= $escaper->escapeHtml($example['option']
+                                        ? __('SKU %1 (option #%2)', $example['sku'], $example['option'])
+                                        : __('SKU %1', $example['sku'])) ?>
+                                </span>
+                            <?php endforeach; ?>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            <?php else: ?>
+                <p><?= $escaper->escapeHtml(__('The sample showed no gaps for this rule.')) ?></p>
+            <?php endif; ?>
+            <?php if ($report['matches']): ?>
+                <p><?= $escaper->escapeHtml(__('Sample pairs with salable targets')) ?></p>
+                <ul>
+                    <?php foreach ($report['matches'] as $match): ?>
+                        <li><?= $escaper->escapeHtml($match['option']
+                            ? __('%1 → %2 (shared option #%3)', $match['source'], $match['target'], $match['option'])
+                            : __('%1 → %2', $match['source'], $match['target'])) ?></li>
+                    <?php endforeach; ?>
+                </ul>
+            <?php endif; ?>
+        </details>
+    <?php endforeach; ?>
+</section>

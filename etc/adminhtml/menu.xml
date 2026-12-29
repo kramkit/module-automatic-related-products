@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Backend:etc/menu.xsd">
+    <menu>
+        <add id="KramKit_AutomaticRelatedProducts::setup" title="Related Products Setup" translate="title"
+             module="KramKit_AutomaticRelatedProducts" sortOrder="58" parent="Magento_Catalog::inventory"
+             action="kramkit_related/setup/index" resource="KramKit_AutomaticRelatedProducts::rules"/>
+        <add id="KramKit_AutomaticRelatedProducts::rules" title="Related Product Rules" translate="title"
+             module="KramKit_AutomaticRelatedProducts" sortOrder="59" parent="Magento_Catalog::inventory"
+             action="kramkit_related/policy/index" resource="KramKit_AutomaticRelatedProducts::rules"/>
+        <add id="KramKit_AutomaticRelatedProducts::preview" title="Related Products Preview" translate="title"
+             module="KramKit_AutomaticRelatedProducts" sortOrder="60" parent="Magento_Catalog::inventory"
+             action="kramkit_related/preview/index" resource="KramKit_AutomaticRelatedProducts::preview"/>
+    </menu>
+</config>

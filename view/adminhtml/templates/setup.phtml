@@ -1,0 +1,183 @@
+<?php
+declare(strict_types=1);
+
+/** @var \KramKit\AutomaticRelatedProducts\Block\Adminhtml\Policies $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$url = $block->getUrl('kramkit_related/setup/index');
+$storeCode = $block->getData('store_code');
+$storeId = (int) $block->getData('store_id');
+$input = $block->getData('input') ?? [];
+$proposal = $block->getData('proposal');
+$worklist = $block->getChildBlock('worklist');
+?>
+<div class="kk-related">
+    <form action="<?= $escaper->escapeUrl($url) ?>" method="get" class="kk-panel">
+        <h2><?= $escaper->escapeHtml(__('Choose a storefront')) ?></h2>
+        <div class="kk-bar">
+            <label for="kk-setup-store"><?= $escaper->escapeHtml(__('Store View')) ?></label>
+            <select name="store_code" id="kk-setup-store" required class="admin__control-select">
+                <?php foreach ($block->storeOptions() as $code => $name): ?>
+                    <option value="<?= $escaper->escapeHtmlAttr($code) ?>"
+                        <?php if ($code === $storeCode): ?>selected<?php endif; ?>>
+                        <?= $escaper->escapeHtml($name) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+            <button type="submit"><?= $escaper->escapeHtml(__('Load Store View')) ?></button>
+        </div>
+    </form>
+    <?php if ($storeId): ?>
+        <?php $categories = $block->categories($storeId); ?>
+        <datalist id="kk-setup-categories">
+            <?php foreach ($categories as $id => $name): ?>
+                <option value="<?= (int) $id ?>" label="<?= $escaper->escapeHtmlAttr($name) ?>"></option>
+            <?php endforeach; ?>
+        </datalist>
+        <datalist id="kk-setup-attributes">
+            <?php foreach ($block->attributes() as $code => $label): ?>
+                <option value="<?= $escaper->escapeHtmlAttr($code) ?>"
+                        label="<?= $escaper->escapeHtmlAttr($label) ?>"></option>
+            <?php endforeach; ?>
+        </datalist>
+        <form action="<?= $escaper->escapeUrl($url) ?>" method="post" class="kk-panel">
+            <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>"/>
+            <input type="hidden" name="store_code" value="<?= $escaper->escapeHtmlAttr($storeCode) ?>"/>
+            <h2><?= $escaper->escapeHtml(__('Check a policy and map compatible products')) ?></h2>
+            <div class="kk-fields">
+                <label for="kk-setup-revision"><?= $escaper->escapeHtml(__('Base Policy')) ?>
+                    <select id="kk-setup-revision" name="revision" class="admin__control-select">
+                        <option value="0"><?= $escaper->escapeHtml(__('Live rules')) ?></option>
+                        <?php foreach ($block->getData('revisions') as $entry): ?>
+                            <option value="<?= (int) $entry['id'] ?>"
+                                <?php if (($input['revision'] ?? 0) === (int) $entry['id']): ?>selected<?php endif; ?>>
+                                <?= $escaper->escapeHtml(__('#%1 · %2', $entry['id'], $entry['label'])) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+                <label for="kk-setup-sample"><?= $escaper->escapeHtml(__('Sample Category for Any Source')) ?>
+                    <input id="kk-setup-sample" class="admin__control-text" list="kk-setup-categories" name="sample"
+                           maxlength="10" value="<?= $escaper->escapeHtmlAttr(($input['sample'] ?? 0) ?: '') ?>"/>
+                    <small><?= $escaper->escapeHtml(__('Uses the source category below when omitted.')) ?></small>
+                </label>
+            </div>
+            <button type="submit" name="operation" value="inspect">
+                <?= $escaper->escapeHtml(__('Check Existing Rules')) ?>
+            </button>
+            <h3><?= $escaper->escapeHtml(__('Propose a fit mapping or repair a broken reference')) ?></h3>
+            <p>
+                <?= $escaper->escapeHtml(
+                    __('For example, map Coffee Machines to Filters and require the same Fit Series dropdown option.')
+                ) ?>
+            </p>
+            <div class="kk-fields">
+                <label for="kk-setup-source"><?= $escaper->escapeHtml(__('Source Category')) ?>
+                    <input id="kk-setup-source" class="admin__control-text" list="kk-setup-categories" name="source"
+                           maxlength="10" value="<?= $escaper->escapeHtmlAttr($input['source'] ?? '') ?>"/>
+                    <small><?= $escaper->escapeHtml(__('Use * only to retain Any Source during a repair.')) ?></small>
+                </label>
+                <label for="kk-setup-target"><?= $escaper->escapeHtml(__('Target Category')) ?>
+                    <input id="kk-setup-target" class="admin__control-text" list="kk-setup-categories" name="target"
+                           maxlength="10" value="<?= $escaper->escapeHtmlAttr($input['target'] ?? '') ?>"/>
+                    <small><?= $escaper->escapeHtml(__('Leave blank to use shared categories.')) ?></small>
+                </label>
+                <label for="kk-setup-attribute"><?= $escaper->escapeHtml(__('Shared Dropdown')) ?>
+                    <input id="kk-setup-attribute" class="admin__control-text" list="kk-setup-attributes"
+                           name="attribute" maxlength="60"
+                           value="<?= $escaper->escapeHtmlAttr($input['attribute'] ?? '') ?>"/>
+                    <small>
+                        <?= $escaper->escapeHtml(__('Choose the attribute that defines fit for both products.')) ?>
+                    </small>
+                </label>
+                <label for="kk-setup-repair"><?= $escaper->escapeHtml(__('Broken Rule Number')) ?>
+                    <input id="kk-setup-repair" class="admin__control-text" name="repair" type="number" min="1" max="8"
+                           value="<?= $escaper->escapeHtmlAttr(($input['repair'] ?? 0) ?: '') ?>"/>
+                    <small>
+                        <?= $escaper->escapeHtml(__('Keep healthy references and replace the failing input.')) ?>
+                    </small>
+                </label>
+            </div>
+            <button type="submit" name="operation" value="discover">
+                <?= $escaper->escapeHtml(__('Find Shared Dropdowns')) ?>
+            </button>
+            <button class="action-primary" type="submit" name="operation" value="review">
+                <?= $escaper->escapeHtml(__('Review Proposed Change')) ?>
+            </button>
+            <?php if ($block->hasData('suggestions')): ?>
+                <h3><?= $escaper->escapeHtml(__('Possible matches in the category samples')) ?></h3>
+                <p><?= $escaper->escapeHtml(__(
+                    'Checked the first %1 dropdowns by code and up to 100 assignments per category. '
+                    . 'Confirm the attribute describes fit before saving.',
+                    \KramKit\AutomaticRelatedProducts\Model\Setup\Compatibility::ATTRIBUTES_PER_CHECK
+                )) ?></p>
+                <?php if (!$block->getData('suggestions')): ?>
+                    <p>
+                        <?= $escaper->escapeHtml(
+                            __('No shared, salable pair found. Check category IDs or enter a code.')
+                        ) ?>
+                    </p>
+                <?php endif; ?>
+                <?php foreach ($block->getData('suggestions') as $suggestion): ?>
+                    <div class="kk-bar">
+                        <button type="submit" name="suggested"
+                                value="<?= $escaper->escapeHtmlAttr($suggestion['attribute']) ?>">
+                            <?= $escaper->escapeHtml(__('Review %1', $suggestion['attribute'])) ?>
+                        </button>
+                        <?= $escaper->escapeHtml(__(
+                            '%1 of %2 sources match a salable target. Example pair · %3 and %4',
+                            $suggestion['matched'],
+                            $suggestion['total'],
+                            $suggestion['example']['source'],
+                            $suggestion['example']['target']
+                        )) ?>
+                    </div>
+                <?php endforeach; ?>
+            <?php endif; ?>
+        </form>
+        <?php if ($block->getData('worklist')): ?>
+            <?= /* @noEscape */ $worklist->setData('title', __('Compatibility Worklist'))
+                ->setData('reports', $block->getData('worklist'))->setData('categories', $categories)->toHtml() ?>
+        <?php endif; ?>
+        <?php if ($block->getData('unchanged')): ?>
+            <p class="message message-notice">
+                <?= $escaper->escapeHtml(__(
+                    'Rule %1 already requires this match. Use the worklist to check any catalog gaps.',
+                    $block->getData('unchanged')
+                )) ?>
+            </p>
+        <?php endif; ?>
+        <?php if ($proposal): ?>
+            <?php
+            $description = [
+                'add_mapping' => __('Added a strict mapping as rule %1.', $proposal['rule']),
+                'require_fit' => __('Required the shared dropdown on existing rule %1.', $proposal['rule']),
+                'repair_reference' => __('Replaced the unavailable references on rule %1.', $proposal['rule'])
+            ];
+            $token = $block->getData('review_token');
+            ?>
+            <section class="kk-panel">
+                <h2><?= $escaper->escapeHtml(__('Review and Save a Draft')) ?></h2>
+                <p><?= $escaper->escapeHtml($description[$proposal['change']]) ?></p>
+                <?= /* @noEscape */ $worklist->setData('title', __('Proposed Rule Check'))
+                    ->setData('reports', $block->getData('proposed_worklist'))->toHtml() ?>
+                <p>
+                    <?= $escaper->escapeHtml(
+                        __('Compare the saved draft with live rules and preview specific SKUs before publishing.')
+                    ) ?>
+                </p>
+                <?php if ($token): ?>
+                    <form action="<?= $escaper->escapeUrl($url) ?>" method="post" class="kk-bar">
+                        <input type="hidden" name="form_key"
+                               value="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>"/>
+                        <input type="hidden" name="review_token" value="<?= $escaper->escapeHtmlAttr($token) ?>"/>
+                        <label for="kk-setup-label"><?= $escaper->escapeHtml(__('Draft Name')) ?></label>
+                        <input id="kk-setup-label" name="label" required maxlength="100" class="admin__control-text"/>
+                        <button class="action-primary" type="submit" name="operation" value="save">
+                            <?= $escaper->escapeHtml(__('Save Reviewed Draft')) ?>
+                        </button>
+                    </form>
+                <?php endif; ?>
+            </section>
+        <?php endif; ?>
+    <?php endif; ?>
+</div>

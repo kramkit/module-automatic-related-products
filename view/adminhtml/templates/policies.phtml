@@ -1,0 +1,368 @@
+<?php
+/** @var \KramKit\AutomaticRelatedProducts\Block\Adminhtml\Policies $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$url = $block->getUrl('kramkit_related/policy/index');
+$code = $block->getData('store_code');
+$id = (int) $block->getData('store_id');
+$revision = (int) $block->getData('revision_id');
+$impact = $block->getData('impact');
+?>
+<div class="kk-related">
+    <form class="kk-bar" action="<?= $escaper->escapeUrl($url) ?>" method="get">
+        <label for="kk-store"><?= $escaper->escapeHtml(__('Store View')) ?></label>
+        <select class="admin__control-select" name="store_code" id="kk-store">
+            <?php foreach ($block->storeOptions() as $key => $name): ?>
+                <option value="<?= $escaper->escapeHtmlAttr($key) ?>"
+                    <?php if ($code === $key): ?>selected<?php endif; ?>><?= $escaper->escapeHtml($name) ?></option>
+            <?php endforeach; ?>
+        </select>
+        <button type="submit"><?= $escaper->escapeHtml(__('Load Live Rules')) ?></button>
+        <a href="<?= $escaper->escapeUrl($block->getUrl('kramkit_related/preview/index')) ?>">
+            <?= $escaper->escapeHtml(__('Test a Single SKU')) ?>
+        </a>
+    </form>
+    <?php if ($id): ?>
+        <?php
+        $details = $block->details($id, $revision);
+        $state = $details['state'];
+        $policy = $block->getData('unsaved') ?? $details['policy'];
+        $value = static fn ($field) => is_string($field) || is_int($field) ? (string) $field : '';
+        $rules = is_array($policy['rules'] ?? null) ? array_values($policy['rules']) : [];
+        $orderOptions = ['newest' => __('Newest ID'), 'oldest' => __('Oldest ID'),
+            'price_asc' => __('Lowest price'), 'price_desc' => __('Highest price')];
+        $categories = $block->categories($id);
+        $statuses = ['ready' => __('Ready'), 'stale' => __('Stale'), 'empty' => __('No qualifying pairs'),
+            'missing' => __('Awaiting build'), 'disabled' => __('Disabled')];
+        $fields = ['form_key' => $block->getFormKey(), 'store_code' => $code, 'revision' => $revision];
+        ?>
+        <div class="kk-summary">
+            <div><?= $escaper->escapeHtml(__('Storefront')) ?>
+                <strong><?= $escaper->escapeHtml($details['enabled'] ? __('Enabled') : __('Disabled')) ?></strong>
+            </div>
+            <div><?= $escaper->escapeHtml(__('Live selection')) ?>
+                <strong><?= $escaper->escapeHtml($state['active_id']
+                    ? __('Revision #%1', $state['active_id']) : __('Store configuration')) ?></strong>
+            </div>
+            <div><?= $escaper->escapeHtml(__('Generation')) ?>
+                <strong><?= (int) $state['generation'] ?></strong>
+            </div>
+            <div><?= $escaper->escapeHtml(__('Purchase signals')) ?>
+                <strong><?= $escaper->escapeHtml($statuses[$details['signals']['state']]) ?></strong>
+                <?= $escaper->escapeHtml($details['signals']['last_build_utc'] ?? '') ?>
+            </div>
+        </div>
+        <form class="kk-bar" action="<?= $escaper->escapeUrl($url) ?>" method="get">
+            <input type="hidden" name="store_code" value="<?= $escaper->escapeHtmlAttr($code) ?>"/>
+            <label for="kk-revision"><?= $escaper->escapeHtml(__('Compare or Copy')) ?></label>
+            <select id="kk-revision" name="revision" class="admin__control-select">
+                <option value="0"><?= $escaper->escapeHtml(__('Live rules')) ?></option>
+                <?php foreach ($details['revisions'] as $entry): ?>
+                    <option value="<?= (int) $entry['id'] ?>"
+                        <?php if ($revision === (int) $entry['id']): ?>selected<?php endif; ?>>
+                        <?= $escaper->escapeHtml(__(
+                            '#%1 · %2 · %3 UTC',
+                            $entry['id'],
+                            $entry['label'],
+                            $entry['created_at']
+                        )) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+            <button type="submit"><?= $escaper->escapeHtml(__('Open Revision')) ?></button>
+        </form>
+        <?php foreach (['source', 'target', 'category'] as $field): ?>
+            <datalist id="kk-list-<?= $escaper->escapeHtmlAttr($field) ?>">
+                <?php if ($field === 'source'): ?>
+                    <option value="*" label="<?= $escaper->escapeHtmlAttr(__('Any source')) ?>"></option>
+                <?php elseif ($field === 'target'): ?>
+                    <option value="same" label="<?= $escaper->escapeHtmlAttr(__('Shared category')) ?>"></option>
+                <?php endif; ?>
+                <?php foreach ($categories as $key => $name): ?>
+                    <option value="<?= (int) $key ?>" label="<?= $escaper->escapeHtmlAttr($name) ?>"></option>
+                <?php endforeach; ?>
+            </datalist>
+        <?php endforeach; ?>
+        <datalist id="kk-list-attribute">
+            <?php foreach ($block->attributes() as $key => $name): ?>
+                <option value="<?= $escaper->escapeHtmlAttr($key) ?>"
+                        label="<?= $escaper->escapeHtmlAttr($name) ?>"></option>
+            <?php endforeach; ?>
+        </datalist>
+        <div class="kk-grid">
+            <form class="kk-panel" action="<?= $escaper->escapeUrl($url) ?>" method="post">
+                <?php foreach ($fields as $key => $content): ?>
+                    <input type="hidden" name="<?= $escaper->escapeHtmlAttr($key) ?>"
+                           value="<?= $escaper->escapeHtmlAttr($content) ?>"/>
+                <?php endforeach; ?>
+                <h2><?= $escaper->escapeHtml($revision
+                    ? __('Copy revision #%1', $revision) : __('Copy live rules')) ?></h2>
+                <p><?= $escaper->escapeHtml(__('Saving creates a new revision. The original stays available.')) ?></p>
+                <div class="kk-fields">
+                    <label><?= $escaper->escapeHtml(__('Block Title')) ?>
+                        <input name="policy[title]" maxlength="160" class="admin__control-text"
+                               value="<?= $escaper->escapeHtmlAttr($value($policy['title'] ?? '')) ?>"/>
+                    </label>
+                    <label><?= $escaper->escapeHtml(__('Products')) ?>
+                        <input name="policy[limit]" class="admin__control-text" type="number" min="1" max="12" required
+                               value="<?= $escaper->escapeHtmlAttr($value($policy['limit'] ?? '')) ?>"/>
+                    </label>
+                    <label><?= $escaper->escapeHtml(__('Fallback Sort')) ?>
+                        <select name="policy[order]" class="admin__control-select">
+                            <?php foreach ($orderOptions as $key => $name): ?>
+                                <option value="<?= $escaper->escapeHtmlAttr($key) ?>"
+                                    <?php if (($policy['order'] ?? '') === $key): ?>selected<?php endif; ?>>
+                                    <?= $escaper->escapeHtml($name) ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </label>
+                </div>
+                <h3><?= $escaper->escapeHtml(__('Rules in priority order')) ?></h3>
+                <p>
+                    <?= $escaper->escapeHtml(
+                        __('Choose category IDs or enter * for any source and same for shared categories.')
+                    ) ?>
+                </p>
+                <p>
+                    <?= $escaper->escapeHtml(
+                        __('A required match protects the target even when a broader rule comes first.')
+                    ) ?>
+                </p>
+                <p>
+                    <?= $escaper->escapeHtml(
+                        __('Enter each optional price bound as a percentage of the source price.')
+                    ) ?>
+                    <?= $escaper->escapeHtml(__('Use 50 for half or 100 for the same price.')) ?>
+                </p>
+                <table class="admin__table-secondary">
+                    <thead><tr>
+                        <th scope="col">#</th>
+                        <?php $columns = [
+                            'source' => __('Source'),
+                            'target' => __('Target'),
+                            'attribute' => __('Required Match'),
+                            'min_price_percent' => __('Min. Price (%)'),
+                            'max_price_percent' => __('Max. Price (%)')
+                        ]; ?>
+                        <?php foreach ($columns as $label): ?>
+                            <th scope="col"><?= $escaper->escapeHtml($label) ?></th>
+                        <?php endforeach; ?>
+                    </tr></thead>
+                    <tbody>
+                    <?php for ($row = 0; $row < 8; $row++): ?>
+                        <tr>
+                            <th scope="row"><?= (int) ($row + 1) ?></th>
+                            <?php foreach ($columns as $key => $label): ?>
+                                <?php $cell = $value($rules[$row][$key] ?? null); ?>
+                                <td>
+                                    <?php
+                                    $description = __('Rule %1, %2', $row + 1, $label);
+                                    $isPrice = str_ends_with($key, '_price_percent');
+                                    ?>
+                                    <input class="admin__control-text"
+                                        <?php if ($isPrice): ?>inputmode="decimal"<?php else: ?>
+                                            list="kk-list-<?= $escaper->escapeHtmlAttr($key) ?>"
+                                        <?php endif; ?>
+                                        aria-label="<?= $escaper->escapeHtmlAttr($description) ?>"
+                                        name="policy[rules][<?= (int) $row ?>][<?= $escaper->escapeHtmlAttr($key) ?>]"
+                                        value="<?= $escaper->escapeHtmlAttr($cell) ?>"/>
+                                    <?php if (($key === 'source' || $key === 'target') && isset($categories[$cell])): ?>
+                                        <small><?= $escaper->escapeHtml($categories[$cell]) ?></small>
+                                    <?php endif; ?>
+                                </td>
+                            <?php endforeach; ?>
+                        </tr>
+                    <?php endfor; ?>
+                    </tbody>
+                </table>
+                <div class="kk-fields">
+                    <?php $lists = ['pins' => __('Pin in Order'), 'excluded_skus' => __('Exclude')]; ?>
+                    <?php foreach ($lists as $key => $label): ?>
+                        <?php $skus = $policy[$key] ?? ''; ?>
+                        <label><?= $escaper->escapeHtml(__('%1 · one SKU per line', $label)) ?>
+                            <textarea name="policy[<?= $escaper->escapeHtmlAttr($key) ?>]" rows="4"
+                                class="admin__control-textarea"><?= $escaper->escapeHtml(is_array($skus)
+                                    ? implode("\n", array_map($value, $skus)) : $value($skus)) ?></textarea>
+                        </label>
+                    <?php endforeach; ?>
+                </div>
+                <div class="kk-bar">
+                    <label for="kk-label"><?= $escaper->escapeHtml(__('Revision Name')) ?></label>
+                    <input id="kk-label" name="label" class="admin__control-text" maxlength="100" required
+                           value="<?= $escaper->escapeHtmlAttr($block->getData('label') ?? '') ?>"/>
+                    <button type="submit" class="action-primary" name="operation" value="draft">
+                        <?= $escaper->escapeHtml(__('Save New Draft')) ?>
+                    </button>
+                </div>
+            </form>
+            <div>
+                <section class="kk-panel">
+                    <h2><?= $escaper->escapeHtml($revision
+                        ? __('Live vs. revision #%1', $revision) : __('Live coverage')) ?></h2>
+                    <p>
+                        <?= $escaper->escapeHtml(
+                            __('Check 20 product pages at a time. Save edits before comparing.')
+                        ) ?>
+                    </p>
+                    <form class="kk-bar" action="<?= $escaper->escapeUrl($url) ?>" method="post">
+                        <?php foreach ($fields as $key => $content): ?>
+                            <input type="hidden" name="<?= $escaper->escapeHtmlAttr($key) ?>"
+                                   value="<?= $escaper->escapeHtmlAttr($content) ?>"/>
+                        <?php endforeach; ?>
+                        <input type="hidden" name="operation" value="compare"/>
+                        <label for="kk-category"><?= $escaper->escapeHtml(__('Category ID')) ?></label>
+                        <input id="kk-category" class="admin__control-text" name="category" required
+                               list="kk-list-category"
+                               value="<?= $escaper->escapeHtmlAttr($block->getData('category')) ?>"/>
+                        <button type="submit" name="after" value="0"><?= $escaper->escapeHtml(__('Compare')) ?></button>
+                        <?php if (isset($impact['next'])): ?>
+                            <button type="submit" name="after" value="<?= (int) $impact['next'] ?>">
+                                <?= $escaper->escapeHtml(__('Next Page')) ?>
+                            </button>
+                        <?php endif; ?>
+                    </form>
+                    <?php if ($impact): ?>
+                        <?php
+                        $totals = $block->coverage($id, (int) $details['policy']['limit'], $impact['rows']);
+                        $audit = 'php bin/magento kramkit:related:audit --store=' . $code
+                            . ' --category=' . (int) $block->getData('category')
+                            . ($revision ? ' --revision=' . $revision : '') . ' --all-summary';
+                        ?>
+                        <p><strong><?= $escaper->escapeHtml(__(
+                            'This page · %1 products · %2 links gained · %3 lost',
+                            $totals['sources'],
+                            $totals['recommendations_gained'],
+                            $totals['recommendations_lost']
+                        )) ?></strong></p>
+                        <?php if ($totals['sources']): ?>
+                            <div class="kk-coverage">
+                                <?php foreach (['before' => __('Live'), 'after' => __('Proposed')] as $key => $name): ?>
+                                    <?php if (!$revision && $key === 'after') {
+                                        continue;
+                                    } ?>
+                                    <div>
+                                        <strong><?= $escaper->escapeHtml($name) ?></strong>
+                                        <div><?= $escaper->escapeHtml(__(
+                                            '%1 of %2 products covered',
+                                            $totals[$key . '_covered'],
+                                            $totals['sources']
+                                        )) ?></div>
+                                        <div><?= $escaper->escapeHtml(__(
+                                            '%1 of %2 positions filled',
+                                            $totals[$key . '_slots_filled'],
+                                            $totals[$key . '_slots_total']
+                                        )) ?></div>
+                                    </div>
+                                <?php endforeach; ?>
+                            </div>
+                            <?php if ($totals['newly_empty']): ?>
+                                <p class="message message-warning"><?= $escaper->escapeHtml(__(
+                                    'Products on this page that would lose all automatic recommendations · %1',
+                                    $totals['newly_empty']
+                                )) ?></p>
+                            <?php endif; ?>
+                        <?php endif; ?>
+                        <details>
+                            <summary><?= $escaper->escapeHtml(__('Check the entire category from the CLI')) ?></summary>
+                            <code><?= $escaper->escapeHtml($audit) ?></code>
+                        </details>
+                        <table class="admin__table-secondary">
+                            <thead><tr>
+                                <th><?= $escaper->escapeHtml(__('SKU')) ?></th>
+                                <th><?= $escaper->escapeHtml(__('Live')) ?></th>
+                                <th><?= $escaper->escapeHtml(__('Proposed')) ?></th>
+                            </tr></thead>
+                            <tbody>
+                            <?php foreach ($impact['rows'] as $result): ?>
+                                <tr>
+                                    <th scope="row"><?= $escaper->escapeHtml($result['sku']) ?></th>
+                                    <?php foreach (['before', 'after'] as $side): ?>
+                                        <td>
+                                            <?= $escaper->escapeHtml(
+                                                $result[$side] ? implode(', ', $result[$side]) : __('Empty')
+                                            ) ?>
+                                        </td>
+                                    <?php endforeach; ?>
+                                </tr>
+                            <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    <?php endif; ?>
+                </section>
+                <?php if ($block->canPublish()): ?>
+                    <form class="kk-panel" action="<?= $escaper->escapeUrl($url) ?>" method="post">
+                        <?php foreach ($fields + ['generation' => $state['generation']] as $key => $content): ?>
+                            <input type="hidden" name="<?= $escaper->escapeHtmlAttr($key) ?>"
+                                   value="<?= $escaper->escapeHtmlAttr($content) ?>"/>
+                        <?php endforeach; ?>
+                        <h2><?= $escaper->escapeHtml(__('Publication')) ?></h2>
+                        <?php if ($state['scheduled_id'] || $state['ends_at']): ?>
+                            <p><?= $escaper->escapeHtml(__(
+                                'Revision #%1 · %2 to %3 UTC',
+                                $state['scheduled_id'] ?? $state['active_id'],
+                                $state['starts_at'] ?? __('running'),
+                                $state['ends_at'] ?? __('no end')
+                            )) ?></p>
+                            <p>
+                                <?= $escaper->escapeHtml(
+                                    __('Canceling the schedule keeps the current rules live.')
+                                ) ?>
+                            </p>
+                            <button type="submit" name="operation" value="cancel">
+                                <?= $escaper->escapeHtml(__('Cancel Schedule')) ?>
+                            </button>
+                        <?php else: ?>
+                            <?php if ($revision && $revision !== $state['active_id']): ?>
+                                <button type="submit" name="operation" value="publish" class="action-primary">
+                                    <?= $escaper->escapeHtml(__('Publish Saved Revision #%1', $revision)) ?>
+                                </button>
+                                <details>
+                                    <summary><?= $escaper->escapeHtml(__('Schedule a publication')) ?></summary>
+                                    <div class="kk-fields">
+                                        <label><?= $escaper->escapeHtml(__('Start in UTC')) ?>
+                                            <input name="starts" type="datetime-local" class="admin__control-text"/>
+                                        </label>
+                                        <label><?= $escaper->escapeHtml(__('End in UTC (optional)')) ?>
+                                            <input name="ends" type="datetime-local" class="admin__control-text"/>
+                                        </label>
+                                    </div>
+                                    <button type="submit" name="operation" value="schedule">
+                                        <?= $escaper->escapeHtml(__('Schedule Revision #%1', $revision)) ?>
+                                    </button>
+                                </details>
+                            <?php endif; ?>
+                            <div class="kk-bar">
+                                <?php if ($state['previous_id'] !== null): ?>
+                                    <button type="submit" name="operation" value="rollback">
+                                        <?= $escaper->escapeHtml($state['previous_id']
+                                            ? __('Restore #%1', $state['previous_id']) : __('Restore Configuration')) ?>
+                                    </button>
+                                <?php endif; ?>
+                                <?php if ($state['active_id'] && $state['previous_id'] !== 0): ?>
+                                    <button type="submit" name="operation" value="inherit">
+                                        <?= $escaper->escapeHtml(__('Use Store Configuration')) ?>
+                                    </button>
+                                <?php endif; ?>
+                                <?php if (!$revision && !$state['active_id'] && $state['previous_id'] === null): ?>
+                                    <?= $escaper->escapeHtml(__('Save or open a revision to publish it.')) ?>
+                                <?php endif; ?>
+                            </div>
+                        <?php endif; ?>
+                    </form>
+                <?php endif; ?>
+                <details class="kk-panel">
+                    <summary><?= $escaper->escapeHtml(__('Recent changes in UTC')) ?></summary>
+                    <?php foreach ($details['history'] as $change): ?>
+                        <p><?= $escaper->escapeHtml(__(
+                            '%1 · %2 · %3 · live #%4',
+                            $change['created_at'],
+                            $change['actor'],
+                            $change['action'],
+                            $change['active_id']
+                        )) ?></p>
+                    <?php endforeach; ?>
+                </details>
+            </div>
+        </div>
+    <?php endif; ?>
+</div>

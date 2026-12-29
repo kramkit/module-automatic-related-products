@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<layout xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/layout_generic.xsd">
+    <referenceBlock name="kramkit.variant.related"
+                    template="KramKit_AutomaticRelatedProducts::hyva/recommendations.phtml">
+        <arguments>
+            <argument name="shelf_class" xsi:type="string">kramkit-related</argument>
+            <argument name="image_role" xsi:type="string">related_products_list</argument>
+        </arguments>
+    </referenceBlock>
+</layout>

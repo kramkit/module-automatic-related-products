@@ -1,0 +1,46 @@
+{
+    "name": "kramkit/module-automatic-related-products",
+    "description": "Store-scoped related product rules and explainable catalog recommendations for Magento",
+    "type": "magento2-module",
+    "license": "MIT",
+    "homepage": "https://kramkit.com/",
+    "require": {
+        "ext-bcmath": "*",
+        "ext-curl": "*",
+        "ext-json": "*",
+        "ext-mbstring": "*",
+        "magento/framework": "^103.0.7",
+        "magento/module-backend": "^102.0",
+        "magento/module-catalog": "^104.0",
+        "magento/module-catalog-graph-ql": "^100.4",
+        "magento/module-catalog-rule": "^101.2",
+        "magento/module-checkout": "^100.4",
+        "magento/module-config": "^101.2",
+        "magento/module-configurable-product": "^100.4",
+        "magento/module-cron": "^100.4",
+        "magento/module-csp": "^100.4",
+        "magento/module-customer": "^103.0",
+        "magento/module-graph-ql": "^100.4",
+        "magento/module-inventory-sales": "^1.2",
+        "magento/module-inventory-sales-api": "^1.2",
+        "magento/module-page-cache": "^100.4",
+        "magento/module-quote": "^101.2",
+        "magento/module-sales": "^103.0",
+        "magento/module-store": "^101.1",
+        "magento/module-store-graph-ql": "^100.4",
+        "php": "^8.2",
+        "psr/log": "^2.0 || ^3.0",
+        "symfony/console": "^6.4 || ^7.0 || ^8.0"
+    },
+    "autoload": {
+        "files": [
+            "registration.php"
+        ],
+        "psr-4": {
+            "KramKit\\AutomaticRelatedProducts\\": ""
+        },
+        "exclude-from-classmap": [
+            "/Test/"
+        ]
+    }
+}

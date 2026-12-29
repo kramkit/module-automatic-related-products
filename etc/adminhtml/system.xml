@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <tab id="kramkit" translate="label" sortOrder="510"><label>KramKit</label></tab>
+        <section id="kramkit_related" translate="label" sortOrder="160" showInDefault="1" showInWebsite="1" showInStore="1">
+            <label>Automatic Related Products</label>
+            <tab>kramkit</tab>
+            <resource>KramKit_AutomaticRelatedProducts::config</resource>
+            <group id="general" translate="label" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Storefront and Default Rules</label>
+                <comment>Visit Catalog → Related Product Rules to preview, publish or roll back store-specific revisions. A published revision replaces the settings for title, limit, exclusions and rules. The enable switches always apply.</comment>
+                <field id="enabled" translate="label" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Enabled</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="variants_enabled" translate="label comment" type="select" sortOrder="12" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Match Selected Variants on Product Pages and in the Cart</label>
+                    <comment>Wait for a complete configurable selection on Luma and Hyvä. Use the selected variant for dropdowns and price limits. Requires Enabled. Cart matching also requires Show in Shopping Cart. GraphQL clients can request a specific variant independently.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="cart_enabled" translate="label comment" type="select" sortOrder="15" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Show in Shopping Cart</label>
+                    <comment>Also requires Enabled. Excludes cart items and native cross-sells.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="quick_add_enabled" translate="label comment" type="select" sortOrder="18" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Show Add to Cart Buttons</label>
+                    <comment>Simple products without options can be added from either shelf. Other products link to their details.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="reuse_empty" translate="label comment" type="select" sortOrder="19" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Reuse Empty Matches in Cart and GraphQL</label>
+                    <comment>Use the block cache for 15 seconds when no product has both the required global dropdown option and a target category. New matches may appear up to 15 seconds later. Leave off for immediate updates.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="title" translate="label comment" type="text" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Storefront Title</label>
+                    <comment>Leave blank to use the translated default title.</comment>
+                </field>
+                <field id="limit" translate="label comment" type="text" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Product Limit</label>
+                    <comment>Show up to this many automatic recommendations. Enter a whole number from 1 to 12.</comment>
+                    <validate>required-entry validate-digits validate-number-range number-range-1-12</validate>
+                    <backend_model>KramKit\AutomaticRelatedProducts\Model\Config\Backend\Limit</backend_model>
+                </field>
+                <field id="excluded_skus" translate="label comment" type="textarea" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Excluded Product SKUs</label>
+                    <comment>Enter up to 200 SKUs, one per line, to omit those products from automatic recommendations.</comment>
+                    <backend_model>KramKit\AutomaticRelatedProducts\Model\Config\Backend\ExcludedSkus</backend_model>
+                </field>
+                <field id="rules" translate="label comment" type="text" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Recommendation Rules</label>
+                    <comment>Rules apply from top to bottom. Add up to eight. Set a source category ID or * for any product. Set a target category ID or same for the current product's direct categories. Use a merchant-created dropdown code to require a shared option. Optional price limits are inclusive percentages of the source's indexed minimum price. Leave both blank for no price restriction. With no rules, recommendations use the current product's direct categories.</comment>
+                    <frontend_model>KramKit\AutomaticRelatedProducts\Block\Adminhtml\Config\Rules</frontend_model>
+                    <backend_model>KramKit\AutomaticRelatedProducts\Model\Config\Backend\Rules</backend_model>
+                </field>
+                <field id="signals_enabled" translate="label comment" type="select" sortOrder="60" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Rank by Completed Purchases</label>
+                    <comment>Use aggregated store orders from the last 90 days. Daily cron updates the ranking. Selection rules and product availability still apply.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="min_orders" translate="label comment" type="text" sortOrder="65" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Minimum Shared Orders</label>
+                    <comment>At least 3. Changes take effect after a rebuild.</comment>
+                    <validate>required-entry validate-digits validate-number-range number-range-3-5000</validate>
+                    <depends><field id="signals_enabled">1</field></depends>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>
