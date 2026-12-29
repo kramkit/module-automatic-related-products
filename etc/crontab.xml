@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Cron:etc/crontab.xsd">
+    <group id="default">
+        <job name="kramkit_related_fit_refresh" instance="KramKit\AutomaticRelatedProducts\Cron\RefreshFit" method="execute">
+            <schedule>* * * * *</schedule>
+        </job>
+        <job name="kramkit_related_signals" instance="KramKit\AutomaticRelatedProducts\Cron\Signals" method="execute">
+            <schedule>23 2 * * *</schedule>
+        </job>
+        <job name="kramkit_related_publish" instance="KramKit\AutomaticRelatedProducts\Cron\Publish" method="execute">
+            <schedule>* * * * *</schedule>
+        </job>
+    </group>
+</config>

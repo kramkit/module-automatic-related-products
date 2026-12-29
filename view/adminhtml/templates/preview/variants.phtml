@@ -1,0 +1,112 @@
+<?php
+declare(strict_types=1);
+
+/** @var \KramKit\AutomaticRelatedProducts\Block\Adminhtml\Preview $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$input = $block->getData('input');
+$variants = $block->getData('variants');
+$reference = $variants['reference'];
+$labels = $variants['option_labels'];
+?>
+<h3><?= $escaper->escapeHtml(__('Configurable Variants')) ?></h3>
+<?php if ($variants['parent_issue']): ?>
+    <p class="message message-warning"><?= $escaper->escapeHtml($block->describe($variants['parent_issue'])) ?></p>
+<?php endif; ?>
+<?php if ($reference): ?>
+    <p>
+        <strong><?= $escaper->escapeHtml(__('Comparison child %1', $reference['sku'])) ?></strong>
+        <?php if ($reference['price'] !== null): ?>
+            <?= $escaper->escapeHtml(__('%1 %2 indexed price', $reference['price'], $variants['currency'])) ?>
+        <?php endif; ?>
+    </p>
+    <?php if ($reference['availability'] !== 'eligible_variant'): ?>
+        <p><?= $escaper->escapeHtml($block->describe($reference['availability'])) ?></p>
+    <?php endif; ?>
+    <?php if ($reference['fit']): ?>
+        <ul>
+            <?php foreach ($reference['fit'] as $code => $value): ?>
+                <li>
+                    <?= $escaper->escapeHtml($code) ?>
+                    <?= $escaper->escapeHtml($block->fitOption($value, $labels)) ?>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    <?php endif; ?>
+<?php endif; ?>
+
+<?php if ($variants['rows']): ?>
+    <table class="data-grid">
+        <thead>
+        <tr>
+            <th class="data-grid-th" scope="col"><?= $escaper->escapeHtml(__('Child SKU')) ?></th>
+            <th class="data-grid-th" scope="col"><?= $escaper->escapeHtml(__('Website Availability')) ?></th>
+            <th class="data-grid-th" scope="col"><?= $escaper->escapeHtml(__('Policy Fit Options')) ?></th>
+            <th class="data-grid-th" scope="col">
+                <?= $escaper->escapeHtml(__('Indexed Price (%1)', $variants['currency'])) ?>
+            </th>
+        </tr>
+        </thead>
+        <tbody>
+        <?php foreach ($variants['rows'] as $row): ?>
+            <tr>
+                <th scope="row">
+                    <?= $escaper->escapeHtml($row['sku']) ?>
+                    <?php if ($row['is_selected']): ?>
+                        <small><?= $escaper->escapeHtml(__('Comparison child')) ?></small>
+                    <?php endif; ?>
+                </th>
+                <td>
+                    <?= $escaper->escapeHtml($block->describe($row['availability'])) ?>
+                    <?php if ($row['availability'] === 'disabled'): ?>
+                        <div><?= $escaper->escapeHtml(__('Enable the child in this store view.')) ?></div>
+                    <?php elseif ($row['availability'] === 'not_salable'): ?>
+                        <div><?= $escaper->escapeHtml(__('Review website stock and salable quantity.')) ?></div>
+                    <?php endif; ?>
+                </td>
+                <td>
+                    <?php if (!$row['fit']): ?>
+                        <?= $escaper->escapeHtml(__('No fit dropdowns in this policy.')) ?>
+                    <?php endif; ?>
+                    <?php foreach ($row['fit'] as $code => $value): ?>
+                        <div>
+                            <strong><?= $escaper->escapeHtml($code) ?></strong>
+                            <?= $escaper->escapeHtml($block->fitOption($value, $labels)) ?>
+                            <?php if (isset($row['fit_issues'][$code])): ?>
+                                <small><?= $escaper->escapeHtml($block->describe($row['fit_issues'][$code])) ?></small>
+                            <?php endif; ?>
+                        </div>
+                    <?php endforeach; ?>
+                </td>
+                <td>
+                    <?= $escaper->escapeHtml($row['price'] ?? __('No indexed price')) ?>
+                    <?php if ($row['price_issue'] !== null): ?>
+                        <div><?= $escaper->escapeHtml($block->describe($row['price_issue'])) ?></div>
+                    <?php endif; ?>
+                </td>
+            </tr>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
+<?php else: ?>
+    <p><?= $escaper->escapeHtml(__('No linked children on this page for the selected store website.')) ?></p>
+<?php endif; ?>
+
+<?php if ($variants['after'] || $variants['next'] !== null): ?>
+    <form method="post" action="<?= $escaper->escapeUrl($block->getUrl('kramkit_related/preview/index')) ?>">
+        <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>"/>
+        <?php foreach (['store_code', 'source', 'candidate', 'revision', 'selected_sku'] as $field): ?>
+            <input type="hidden" name="<?= $escaper->escapeHtmlAttr($field) ?>"
+                   value="<?= $escaper->escapeHtmlAttr($input[$field] ?? '') ?>"/>
+        <?php endforeach; ?>
+        <?php if ($variants['after']): ?>
+            <button type="submit" class="action-secondary" name="variant_after" value="">
+                <?= $escaper->escapeHtml(__('First Page')) ?>
+            </button>
+        <?php endif; ?>
+        <?php if ($variants['next'] !== null): ?>
+            <button type="submit" class="action-secondary" name="variant_after" value="<?= (int) $variants['next'] ?>">
+                <?= $escaper->escapeHtml(__('Next Page')) ?>
+            </button>
+        <?php endif; ?>
+    </form>
+<?php endif; ?>

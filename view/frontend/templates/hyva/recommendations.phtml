@@ -1,0 +1,63 @@
+<?php
+declare(strict_types=1);
+
+use KramKit\AutomaticRelatedProducts\Block\CartRecommendations;
+use KramKit\AutomaticRelatedProducts\Block\Recommendations;
+use Magento\Catalog\Pricing\Price\FinalPrice;
+use Magento\Framework\Escaper;
+use Magento\Framework\Pricing\Render;
+
+/** @var CartRecommendations|Recommendations $block */
+/** @var Escaper $escaper */
+
+if ($block instanceof Recommendations && $block->waitsForVariant()):
+    $attributeIds = $block->variantAttributeIds();
+    if ($attributeIds):
+        $scriptUrl = $block->getViewFileUrl('KramKit_AutomaticRelatedProducts::js/hyva-variant-shelf.js');
+        ?>
+        <div class="kramkit-variant-shelf" hidden aria-live="polite"
+             data-variant-parent-id="<?= (int) $block->getProduct()->getId() ?>"
+             data-variant-attributes="<?= $escaper->escapeHtmlAttr(implode(',', $attributeIds)) ?>"
+             data-variant-url="<?= $escaper->escapeUrl($block->variantUrl()) ?>"></div>
+        <script defer src="<?= $escaper->escapeUrl($scriptUrl) ?>"></script>
+    <?php endif;
+    return;
+endif;
+
+$items = $block->items();
+$purchase = $block->getChildBlock('purchase');
+$shelfClass = (string) $block->getData('shelf_class');
+$headingId = $shelfClass . '-heading';
+$imageRole = (string) $block->getData('image_role');
+?>
+<?php if ($items): ?>
+<section class="my-8 <?= $escaper->escapeHtmlAttr($shelfClass) ?>"
+         aria-labelledby="<?= $escaper->escapeHtmlAttr($headingId) ?>">
+    <h2 class="mb-4 text-2xl font-semibold" id="<?= $escaper->escapeHtmlAttr($headingId) ?>">
+        <?= $escaper->escapeHtml($block->heading()) ?>
+    </h2>
+    <ol class="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+        <?php foreach ($items as $item): ?>
+            <li class="min-w-0 rounded-lg border border-gray-300 p-4">
+                <a class="block font-semibold hover:underline"
+                   href="<?= $escaper->escapeUrl($block->getProductUrl($item)) ?>">
+                    <?= /* @noEscape */ $block->getImage($item, $imageRole, ['class' => 'mx-auto h-auto max-w-full'])
+                        ->setLabel('')->toHtml() ?>
+                    <span class="mt-3 block break-words"><?= $escaper->escapeHtml($item->getName()) ?></span>
+                </a>
+                <div class="mt-2">
+                    <?= /* @noEscape */ $block->getProductPriceHtml(
+                        $item,
+                        FinalPrice::PRICE_CODE,
+                        Render::ZONE_ITEM_LIST,
+                        ['id_suffix' => $shelfClass . '-']
+                    ) ?>
+                </div>
+                <?php if ($purchase): ?>
+                    <?= /* @noEscape */ $purchase->setData('product_item', $item)->toHtml() ?>
+                <?php endif; ?>
+            </li>
+        <?php endforeach; ?>
+    </ol>
+</section>
+<?php endif; ?>

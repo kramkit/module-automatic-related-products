@@ -1,0 +1,44 @@
+<?php
+declare(strict_types=1);
+
+/** @var \KramKit\AutomaticRelatedProducts\Block\Recommendations $block */
+/** @var \Magento\Framework\Escaper $escaper */
+
+if ($block->waitsForVariant()): ?>
+    <div class="kramkit-variant-shelf" hidden aria-live="polite"
+         data-mage-init="<?= $escaper->escapeHtmlAttr($block->variantInit()) ?>"></div>
+    <?php return;
+endif;
+$items = $block->items();
+$purchase = $block->getChildBlock('purchase');
+?>
+<?php if ($items): ?>
+<section class="block kramkit-related" aria-labelledby="kramkit-related-heading">
+    <div class="block-title title">
+        <strong id="kramkit-related-heading" role="heading" aria-level="2">
+            <?= $escaper->escapeHtml($block->heading()) ?>
+        </strong>
+    </div>
+    <div class="block-content content">
+        <div class="products wrapper grid products-grid">
+            <ol class="products list items product-items">
+                <?php foreach ($items as $item): ?>
+                    <li class="item product product-item">
+                        <div class="product-item-info">
+                            <a href="<?= $escaper->escapeUrl($block->getProductUrl($item)) ?>"
+                               class="product-item-link">
+                                <?= $block->getImage($item, 'related_products_list')->toHtml() ?>
+                                <strong class="product-item-name"><?= $escaper->escapeHtml($item->getName()) ?></strong>
+                            </a>
+                            <?= /* @noEscape */ $block->getProductPrice($item) ?>
+                            <?php if ($purchase): ?>
+                                <?= /* @noEscape */ $purchase->setData('product_item', $item)->toHtml() ?>
+                            <?php endif; ?>
+                        </div>
+                    </li>
+                <?php endforeach; ?>
+            </ol>
+        </div>
+    </div>
+</section>
+<?php endif; ?>

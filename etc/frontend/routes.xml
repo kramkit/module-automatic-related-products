@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:App/etc/routes.xsd">
+    <router id="standard">
+        <route id="kramkit_related" frontName="kramkit_related">
+            <module name="KramKit_AutomaticRelatedProducts"/>
+        </route>
+        <route id="kramkit_related_trial" frontName="kramkit_related_trial">
+            <module name="KramKit_AutomaticRelatedProducts"/>
+        </route>
+    </router>
+</config>

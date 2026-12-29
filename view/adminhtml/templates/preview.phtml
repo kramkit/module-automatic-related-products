@@ -1,0 +1,250 @@
+<?php
+declare(strict_types=1);
+
+/** @var \KramKit\AutomaticRelatedProducts\Block\Adminhtml\Preview $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$input = $block->getData('input') ?? [];
+$report = $block->getData('report');
+$variant = $report['variants'] ?? null;
+$eligible = $report['source_eligible'] ?? true;
+?>
+<p>
+    <?= $escaper->escapeHtml(__('Test saved rules for one store view, even while the block is disabled.')) ?>
+</p>
+<form method="post" action="<?= $escaper->escapeUrl($block->getUrl('kramkit_related/preview/index')) ?>">
+    <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>"/>
+    <fieldset class="admin__fieldset">
+        <div class="admin__field required">
+            <label class="admin__field-label" for="related-store"><?= $escaper->escapeHtml(__('Store View')) ?></label>
+            <div class="admin__field-control">
+                <select id="related-store" name="store_code" class="admin__control-select" required>
+                    <?php foreach ($block->storeOptions() as $code => $name): ?>
+                        <option value="<?= $escaper->escapeHtmlAttr($code) ?>"
+                            <?php if (($input['store_code'] ?? '') === $code): ?>selected<?php endif; ?>>
+                            <?= $escaper->escapeHtml($name) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+        </div>
+        <div class="admin__field required">
+            <label class="admin__field-label" for="related-source"><?= $escaper->escapeHtml(__('Source SKU')) ?></label>
+            <div class="admin__field-control">
+                <input class="admin__control-text" id="related-source" name="source" required maxlength="64"
+                       value="<?= $escaper->escapeHtmlAttr($input['source'] ?? '') ?>"/>
+            </div>
+        </div>
+        <div class="admin__field">
+            <label class="admin__field-label" for="related-variant">
+                <?= $escaper->escapeHtml(__('Selected Child SKU')) ?>
+            </label>
+            <div class="admin__field-control">
+                <input class="admin__control-text" id="related-variant" name="selected_sku" maxlength="64"
+                       list="related-variant-suggestions"
+                       value="<?= $escaper->escapeHtmlAttr($input['selected_sku'] ?? '') ?>"/>
+                <datalist id="related-variant-suggestions">
+                    <?php foreach ($variant['rows'] ?? [] as $row): ?>
+                        <?php if (!$variant['parent_issue'] && $row['availability'] === 'eligible_variant'): ?>
+                            <option value="<?= $escaper->escapeHtmlAttr($row['sku']) ?>"></option>
+                        <?php endif; ?>
+                    <?php endforeach; ?>
+                </datalist>
+                <div class="admin__field-note">
+                    <?= $escaper->escapeHtml(__('Optional. Enter a child SKU or choose from the listed variants.')) ?>
+                </div>
+            </div>
+        </div>
+        <div class="admin__field">
+            <label class="admin__field-label" for="related-candidate">
+                <?= $escaper->escapeHtml(__('Check Candidate SKU')) ?>
+            </label>
+            <div class="admin__field-control">
+                <input class="admin__control-text" id="related-candidate" name="candidate" maxlength="64"
+                       value="<?= $escaper->escapeHtmlAttr($input['candidate'] ?? '') ?>"/>
+                <div class="admin__field-note">
+                    <?= $escaper->escapeHtml(__('Optional. See why this SKU was included or skipped.')) ?>
+                </div>
+            </div>
+        </div>
+        <div class="admin__field">
+            <label class="admin__field-label" for="related-revision"><?= $escaper->escapeHtml(__('Revision')) ?></label>
+            <div class="admin__field-control">
+                <input type="number" min="1" class="admin__control-text" id="related-revision" name="revision"
+                       value="<?= $escaper->escapeHtmlAttr($input['revision'] ?? '') ?>"/>
+                <div class="admin__field-note">
+                    <?= $escaper->escapeHtml(__('Enter a saved revision number or leave blank to use live rules.')) ?>
+                </div>
+            </div>
+        </div>
+        <div class="admin__field">
+            <div class="admin__field-control">
+                <button type="submit" class="action-primary">
+                    <?= $escaper->escapeHtml(__('Preview Products')) ?>
+                </button>
+                <?php if ($eligible && isset($report['selected_sku'])): ?>
+                    <button type="submit" class="action-secondary" name="export_case" value="1">
+                        <?= $escaper->escapeHtml(__('Download CLI Check Case')) ?>
+                    </button>
+                <?php endif; ?>
+            </div>
+        </div>
+    </fieldset>
+</form>
+<?php if ($report): ?>
+    <?php if (!empty($input['revision'])): ?>
+        <p><?= $escaper->escapeHtml(__(
+            'Store view %1 · Saved revision %2',
+            $report['store'],
+            $report['revision']
+        )) ?></p>
+    <?php elseif ($report['revision']): ?>
+        <p><?= $escaper->escapeHtml(__(
+            'Store view %1 · Live revision %2',
+            $report['store'],
+            $report['revision']
+        )) ?></p>
+    <?php else: ?>
+        <p><?= $escaper->escapeHtml(__('Store view %1 · Live configuration', $report['store'])) ?></p>
+    <?php endif; ?>
+<?php endif; ?>
+<?php if ($report && !$eligible): ?>
+    <p class="message message-error">
+        <?= $escaper->escapeHtml(__(
+            'Unable to select child %1 for %2. Check the exact SKU, configurable link and store website.',
+            $report['selected_sku'],
+            $report['source']
+        )) ?>
+    </p>
+<?php endif; ?>
+<?php if ($report && $eligible): ?>
+    <?php if (isset($report['selected_sku'])): ?>
+        <h2><?= $escaper->escapeHtml(__(
+            'Selected products for %1 · Child %2',
+            $report['source'],
+            $report['selected_sku']
+        )) ?></h2>
+    <?php else: ?>
+        <h2><?= $escaper->escapeHtml(__('Selected products for %1', $report['source'])) ?></h2>
+    <?php endif; ?>
+    <?php if (!$report['enabled']): ?>
+        <p class="message message-notice">
+            <?= $escaper->escapeHtml(__('Preview only. The storefront block is disabled.')) ?>
+        </p>
+    <?php endif; ?>
+    <p><?= $escaper->escapeHtml(__('%1 of %2 positions filled', count($report['selected']), $report['limit'])) ?></p>
+    <ol>
+        <?php foreach ($report['selected'] as $sku): ?>
+            <li><?= $escaper->escapeHtml($sku) ?></li>
+        <?php endforeach; ?>
+    </ol>
+    <?php if (isset($report['candidate'])): ?>
+        <?php $candidate = $report['candidate']; ?>
+        <h3><?= $escaper->escapeHtml(__('Candidate %1', $candidate['sku'])) ?></h3>
+        <p><?= $escaper->escapeHtml($block->describe($candidate['reason'])) ?>
+            <?php if (isset($candidate['rule'])): ?>
+                <?= $escaper->escapeHtml(__('Rule %1', $candidate['rule'])) ?>
+            <?php endif; ?>
+        </p>
+        <?php if (isset($candidate['indexed_price'])): ?>
+            <p><?= $escaper->escapeHtml(__(
+                '%1 %2 indexed price',
+                $candidate['indexed_price'],
+                $report['price_currency']
+            )) ?></p>
+        <?php endif; ?>
+        <ul>
+            <?php foreach ($candidate['rules'] ?? [] as $check): ?>
+                <li>
+                    <?= $escaper->escapeHtml(__('Rule %1 — %2', $check['rule'], $block->describe($check['reason']))) ?>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    <?php endif; ?>
+    <table class="data-grid">
+        <thead>
+        <tr>
+            <?php
+            $columns = [__('Rule'), __('Source'), __('Target'), __('Attribute')];
+            if (isset($report['price_currency'])) {
+                $columns[] = __('Price Band');
+            }
+            $columns = array_merge($columns, [__('Result'), __('Candidates')]);
+            ?>
+            <?php foreach ($columns as $label): ?>
+                <th class="data-grid-th" scope="col"><?= $escaper->escapeHtml($label) ?></th>
+            <?php endforeach; ?>
+        </tr>
+        </thead>
+        <tbody>
+        <?php foreach ($report['steps'] as $step): ?>
+            <tr>
+                <td><?= (int) $step['rule'] ?></td>
+                <td><?= $escaper->escapeHtml($step['source']) ?></td>
+                <td><?= $escaper->escapeHtml($step['target']) ?></td>
+                <td><?= $escaper->escapeHtml($step['attribute'] ?: '—') ?></td>
+                <?php if (isset($report['price_currency'])): ?>
+                    <td>
+                        <?php if (isset($step['min_price_percent']) || isset($step['max_price_percent'])): ?>
+                            <?php if (isset($step['source_indexed_price'])): ?>
+                                <small><?= $escaper->escapeHtml(__(
+                                    '%1 %2 indexed source price',
+                                    $step['source_indexed_price'],
+                                    $report['price_currency']
+                                )) ?></small>
+                            <?php endif; ?>
+                            <?php foreach (['min' => __('Minimum'), 'max' => __('Maximum')] as $bound => $label): ?>
+                                <?php if (isset($step[$bound . '_price_percent'])): ?>
+                                    <div><?= $escaper->escapeHtml(__(
+                                        '%1 %2%',
+                                        $label,
+                                        $step[$bound . '_price_percent']
+                                    )) ?></div>
+                                    <?php if (isset($step[$bound . '_indexed_price'])): ?>
+                                        <small><?= $escaper->escapeHtml(__(
+                                            '%1 %2',
+                                            $step[$bound . '_indexed_price'],
+                                            $report['price_currency']
+                                        )) ?></small>
+                                    <?php endif; ?>
+                                <?php endif; ?>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                    </td>
+                <?php endif; ?>
+                <td><?= $escaper->escapeHtml($block->describe($step['status'])) ?></td>
+                <td>
+                    <?php foreach ($step['decisions'] ?? [] as $decision): ?>
+                        <div>
+                            <?= $escaper->escapeHtml($decision['sku']) ?>
+                            — <?= $escaper->escapeHtml($block->describe($decision['reason'])) ?>
+                            <?php if (!empty($decision['pinned'])): ?>
+                                <strong><?= $escaper->escapeHtml(__('Pinned')) ?></strong>
+                            <?php endif; ?>
+                            <?php if (isset($decision['evidence'])): ?>
+                                <?php $signal = $decision['evidence']; ?>
+                                <small>
+                                    <?= $escaper->escapeHtml(__(
+                                        '%1 shared orders · %2% confidence · %3× lift',
+                                        $signal['orders'],
+                                        round($signal['confidence'] * 100, 1),
+                                        round($signal['lift'], 2)
+                                    )) ?>
+                                </small>
+                            <?php endif; ?>
+                        </div>
+                    <?php endforeach; ?>
+                    <?php if ($step['window_full'] ?? false): ?>
+                        <small>
+                            <?= $escaper->escapeHtml(__('The candidate window is full. There may be more matches.')) ?>
+                        </small>
+                    <?php endif; ?>
+                </td>
+            </tr>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
+<?php endif; ?>
+<?php if ($variant): ?>
+    <?php $block->getChildBlock('variants')->setData('input', $input)->setData('variants', $variant); ?>
+    <?= $block->getChildHtml('variants') ?>
+<?php endif; ?>

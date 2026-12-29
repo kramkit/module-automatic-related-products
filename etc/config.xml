@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+    <default>
+        <kramkit_related>
+            <general>
+                <enabled>0</enabled>
+                <title/>
+                <limit>4</limit>
+                <excluded_skus/>
+                <rules/>
+                <variants_enabled>0</variants_enabled>
+                <cart_enabled>0</cart_enabled>
+                <reuse_empty>0</reuse_empty>
+                <quick_add_enabled>0</quick_add_enabled>
+                <signals_enabled>0</signals_enabled>
+                <min_orders>3</min_orders>
+            </general>
+        </kramkit_related>
+    </default>
+</config>

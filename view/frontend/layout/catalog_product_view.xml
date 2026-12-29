@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceContainer name="content.aside">
+            <block class="KramKit\AutomaticRelatedProducts\Block\Recommendations"
+                   name="kramkit.automatic.related" after="catalog.product.related"
+                   template="KramKit_AutomaticRelatedProducts::recommendations.phtml">
+                <block class="KramKit\AutomaticRelatedProducts\Block\Purchase" name="kramkit.related.purchase"
+                       as="purchase" ifconfig="kramkit_related/general/quick_add_enabled"
+                       template="KramKit_AutomaticRelatedProducts::purchase.phtml"/>
+            </block>
+        </referenceContainer>
+    </body>
+</page>

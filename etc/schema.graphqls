@@ -1,0 +1,20 @@
+type Query {
+    kramkitRelatedProducts(
+        sku: String! @doc(description: "The visible source SKU, or the configurable parent when selecting a variant.")
+        selected_sku: String @doc(description: "Optional selected child SKU. An ineligible pair returns no products.")
+    ): [ProductInterface!]!
+        @resolver(class: "KramKit\\AutomaticRelatedProducts\\Model\\Resolver\\RelatedProducts")
+        @cache(cacheable: false)
+        @doc(description: "Return automatic product recommendations for an eligible product in the current store.")
+    kramkitRelatedProductGroups(skus: [String!]!): [KramKitRelatedProductGroup!]!
+        @resolver(class: "KramKit\\AutomaticRelatedProducts\\Model\\Resolver\\RelatedProductGroups")
+        @cache(cacheable: false)
+        @doc(description: "Group up to eight input SKUs by identical ordered automatic recommendations.")
+}
+
+type KramKitRelatedProductGroup {
+    source_skus: [String!]! @doc(description: "Requested SKUs sharing this list, in first occurrence order.")
+    items: [ProductInterface!]!
+        @resolver(class: "KramKit\\AutomaticRelatedProducts\\Model\\Resolver\\GroupItems")
+        @doc(description: "The shared ordered products, resolved once for all members of this group.")
+}

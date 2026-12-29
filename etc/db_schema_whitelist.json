@@ -1,0 +1,13 @@
+{
+    "kramkit_related_trial_order": {
+        "column": {
+            "revenue_ex_tax": true,
+            "refunds_ex_tax": true,
+            "item_cost": true,
+            "fulfillment_cost": true,
+            "payment_cost": true,
+            "returns_cost": true,
+            "return_occurred": true
+        }
+    }
+}

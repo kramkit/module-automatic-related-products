@@ -1,0 +1,24 @@
+<?php
+declare(strict_types=1);
+
+/** @var \KramKit\AutomaticRelatedProducts\Block\Purchase $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$item = $block->getData('product_item');
+?>
+<?php if ($item && $block->canAdd($item)): ?>
+    <form method="post" class="kramkit-quick-add mt-3"
+          action="<?= $escaper->escapeUrl($block->addUrl($item)) ?>">
+        <?= /* @noEscape */ $block->getBlockHtml('formkey') ?>
+        <input type="hidden" name="product" value="<?= (int) $item->getId() ?>"/>
+        <button class="action primary tocart btn btn-primary" type="submit"
+                aria-label="<?= $escaper->escapeHtmlAttr(__('Add %1 to Cart', $item->getName())) ?>">
+            <?= $escaper->escapeHtml(__('Add to Cart')) ?>
+        </button>
+    </form>
+<?php elseif ($item): ?>
+    <a class="action secondary btn btn-secondary mt-3"
+       href="<?= $escaper->escapeUrl($block->getProductUrl($item)) ?>"
+       aria-label="<?= $escaper->escapeHtmlAttr(__('View %1', $item->getName())) ?>">
+        <?= $escaper->escapeHtml(__('View Product')) ?>
+    </a>
+<?php endif; ?>

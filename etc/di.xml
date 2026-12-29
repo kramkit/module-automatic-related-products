@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <type name="Magento\Framework\Console\CommandList">
+        <arguments>
+            <argument name="commands" xsi:type="array">
+                <item name="kramkit_related_fit" xsi:type="object">KramKit\AutomaticRelatedProducts\Console\Command\FitIndex</item>
+                <item name="kramkit_related_verify" xsi:type="object">KramKit\AutomaticRelatedProducts\Console\Command\VerifyPool</item>
+                <item name="kramkit_related_trial" xsi:type="object">KramKit\AutomaticRelatedProducts\Console\Command\Trial</item>
+                <item name="kramkit_related_preview" xsi:type="object">KramKit\AutomaticRelatedProducts\Console\Command\Preview</item>
+                <item name="kramkit_related_audit" xsi:type="object">KramKit\AutomaticRelatedProducts\Console\Command\Audit</item>
+                <item name="kramkit_related_check" xsi:type="object">KramKit\AutomaticRelatedProducts\Console\Command\Check</item>
+                <item name="kramkit_related_import_check" xsi:type="object">KramKit\AutomaticRelatedProducts\Console\Command\ImportCheck</item>
+                <item name="kramkit_related_policy" xsi:type="object">KramKit\AutomaticRelatedProducts\Console\Command\Policy</item>
+                <item name="kramkit_related_signals" xsi:type="object">KramKit\AutomaticRelatedProducts\Console\Command\BuildSignals</item>
+                <item name="kramkit_related_experiment" xsi:type="object">KramKit\AutomaticRelatedProducts\Console\Command\Experiment</item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="KramKit\AutomaticRelatedProducts\Model\Config\Settings">
+        <arguments>
+            <argument name="revisions" xsi:type="object">KramKit\AutomaticRelatedProducts\Model\Policy\Repository</argument>
+        </arguments>
+    </type>
+    <type name="KramKit\AutomaticRelatedProducts\Model\Recommender">
+        <arguments>
+            <argument name="ranking" xsi:type="object">KramKit\AutomaticRelatedProducts\Model\Signals\Ranking</argument>
+        </arguments>
+    </type>
+    <type name="KramKit\AutomaticRelatedProducts\Model\OptionRange">
+        <arguments>
+            <argument name="presence" xsi:type="object">KramKit\AutomaticRelatedProducts\Model\FitIndex\Presence</argument>
+            <argument name="cache" xsi:type="object">Magento\Framework\App\Cache\Type\Block\Proxy</argument>
+        </arguments>
+    </type>
+</config>

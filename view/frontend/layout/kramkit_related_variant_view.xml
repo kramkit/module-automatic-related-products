@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<layout xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/layout_generic.xsd">
+    <block class="Magento\Framework\Pricing\Render" name="product.price.render.default">
+        <arguments>
+            <argument name="price_render_handle" xsi:type="string">catalog_product_prices</argument>
+        </arguments>
+    </block>
+    <block class="Magento\Framework\View\Element\FormKey" name="formkey"/>
+    <block class="KramKit\AutomaticRelatedProducts\Block\Recommendations" name="kramkit.variant.related"
+           cacheable="false" template="KramKit_AutomaticRelatedProducts::recommendations.phtml">
+        <arguments>
+            <argument name="variant_fragment" xsi:type="boolean">true</argument>
+        </arguments>
+        <block class="KramKit\AutomaticRelatedProducts\Block\Purchase" name="kramkit.variant.purchase"
+               as="purchase" ifconfig="kramkit_related/general/quick_add_enabled"
+               template="KramKit_AutomaticRelatedProducts::purchase.phtml">
+            <arguments>
+                <argument name="variant_fragment" xsi:type="boolean">true</argument>
+            </arguments>
+        </block>
+    </block>
+</layout>
